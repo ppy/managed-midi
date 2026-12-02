@@ -97,6 +97,8 @@ namespace Commons.Music.Midi.AndroidExtensions
 						parent.midi_manager.OpenDevice (port_to_open.Device, this, null);
 						wait.Wait (token);
 						wait.Reset ();
+						if (device == null)
+							throw new InvalidOperationException ($"Failed to open MIDI device '{port_to_open.Name}'.");
 					}
 					return resultCreator (device);
 				});
@@ -104,10 +106,10 @@ namespace Commons.Music.Midi.AndroidExtensions
 			
 			public void OnDeviceOpened (MidiDevice device)
 			{
-				if (device == null)
-					throw new ArgumentNullException (nameof (device));
-				this.device = device;
-				parent.open_devices.Add (device);
+				if (device != null) {
+					this.device = device;
+					parent.open_devices.Add (device);
+				}
 				wait.Set ();
 			}
 		}
