@@ -106,8 +106,6 @@ namespace Commons.Music.Midi.AndroidExtensions
 			
 			public void OnDeviceOpened (MidiDevice device)
 			{
-				// Throwing here would escape a Java callback on a binder thread and terminate the process,
-				// so a null device is reported by the awaiting caller instead.
 				if (device != null) {
 					this.device = device;
 					parent.open_devices.Add (device);
