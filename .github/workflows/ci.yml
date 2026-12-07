@@ -4,32 +4,45 @@ name: Continuous Integration
 jobs:
   build:
     name: Build
-    runs-on: windows-2019
+    runs-on: windows-2022
     timeout-minutes: 60
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Retrieve Commit Hash
-        uses: pr-mpt/actions-commit-hash@v2
+        uses: prompt/actions-commit-hash@9e673021a12f5b5506d4da77ffbb8446e8a37b4a
         id: commit-hash
 
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v1.1
+        uses: microsoft/setup-msbuild@v3
   
       - name: Setup NuGet
-        uses: nuget/setup-nuget@v1.1.1
+        uses: nuget/setup-nuget@v4
   
       - name: Install .NET 6.0
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 6.0.x
 
       - name: Install .NET iOS Workload
         run: dotnet workload install ios
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: 17
+
+      - name: Install Android SDK Manager
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager --install "platforms;android-28"
 
       - name: Build .NET Core Projects
         run: dotnet build managed-midi.Core.slnf
@@ -44,6 +57,6 @@ jobs:
         run: nuget pack -Version 1.0-${{ steps.commit-hash.outputs.short }}
         
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           path: ./*.nupkg
